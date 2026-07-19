@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Администратор — отвечает клиентам и записывает 24/7</title>
+<meta name="description" content="AI-администратор для салонов красоты, автосервисов и студий: отвечает на вопросы клиентов в Telegram и WhatsApp, записывает на услуги, работает круглосуточно.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241F31;
+  --ink-soft:#5A5468;
+  --base:#F4F2F8;
+  --card:#FFFFFF;
+  --accent:#6C4AE0;
+  --accent-deep:#4F32B8;
+  --mint:#2BB596;
+  --line:#E3DFEE;
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Onest',sans-serif;background:var(--base);color:var(--ink);line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:'Unbounded',sans-serif;line-height:1.15}
+h1{font-size:clamp(1.7rem,4.5vw,2.8rem);font-weight:700}
+h2{font-size:clamp(1.3rem,3vw,1.9rem);font-weight:500;margin-bottom:28px}
+.eyebrow{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+a.btn,button.btn{display:inline-block;background:var(--accent);color:#fff;font-family:'Onest',sans-serif;font-weight:600;font-size:1rem;padding:14px 28px;border-radius:14px;border:none;cursor:pointer;text-decoration:none;transition:background .2s, transform .15s}
+a.btn:hover,button.btn:hover{background:var(--accent-deep);transform:translateY(-1px)}
+a.btn:focus-visible,button.btn:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+
+/* HEADER */
+header{padding:20px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:'Unbounded',sans-serif;font-weight:700;font-size:1.05rem}
+.logo span{color:var(--accent)}
+header a.top{color:var(--ink-soft);text-decoration:none;font-weight:500;font-size:.95rem}
+header a.top:hover{color:var(--accent)}
+
+/* HERO */
+.hero{padding:36px 0 70px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero p.lead{font-size:1.12rem;color:var(--ink-soft);margin:18px 0 28px;max-width:44ch}
+.hero .note{font-size:.85rem;color:var(--ink-soft);margin-top:12px}
+
+/* PHONE DEMO */
+.phone{width:100%;max-width:360px;margin:0 auto;background:var(--ink);border-radius:36px;padding:12px;box-shadow:0 24px 60px rgba(36,31,49,.25)}
+.screen{background:#EFEAF9;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:560px}
+.chat-head{background:var(--accent);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.chat-head .ava{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700}
+.chat-head .nm{font-weight:600;font-size:.95rem;line-height:1.2}
+.chat-head .st{font-size:.72rem;opacity:.85}
+.chat-body{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 13px;border-radius:16px;font-size:.9rem;line-height:1.45;animation:pop .25s ease}
+.msg.bot{background:#fff;border-bottom-left-radius:4px;align-self:flex-start;box-shadow:0 1px 3px rgba(36,31,49,.08)}
+.msg.user{background:var(--accent);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.typing{align-self:flex-start;background:#fff;border-radius:16px;border-bottom-left-radius:4px;padding:12px 16px;display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#B9AEDB;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chips{padding:10px 12px 14px;display:flex;flex-wrap:wrap;gap:8px;background:#EFEAF9}
+.chip{background:#fff;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:7px 13px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Onest',sans-serif;transition:background .15s}
+.chip:hover:not(:disabled){background:var(--accent);color:#fff}
+.chip:disabled{opacity:.4;cursor:default}
+.chip:focus-visible{outline:3px solid var(--mint);outline-offset:1px}
+
+/* SECTIONS */
+section{padding:64px 0}
+section.alt{background:var(--card)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px}
+section.alt .step{background:var(--base)}
+.step .ico{font-size:1.6rem;margin-bottom:12px}
+.step h3{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+.step p{font-size:.93rem;color:var(--ink-soft)}
+
+/* PRICING */
+.price-card{background:var(--ink);color:#fff;border-radius:24px;padding:44px 40px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+.price-card ul{list-style:none;margin-top:18px}
+.price-card li{padding:7px 0;font-size:.97rem;display:flex;gap:10px;align-items:baseline}
+.price-card li::before{content:"✓";color:var(--mint);font-weight:700}
+.price-num{font-family:'Unbounded',sans-serif;font-size:2.6rem;font-weight:700}
+.price-num small{font-size:1rem;font-weight:500;color:#B9AEDB}
+.price-side{text-align:center}
+.price-side .btn{margin-top:18px;background:var(--mint)}
+.price-side .btn:hover{background:#209980}
+.price-side p.tr{font-size:.85rem;color:#B9AEDB;margin-top:10px}
+
+/* FAQ */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:12px}
+summary{font-weight:600;cursor:pointer;font-size:1rem}
+details p{margin-top:10px;color:var(--ink-soft);font-size:.95rem}
+
+/* FOOTER CTA */
+.final{background:var(--accent);color:#fff;text-align:center;padding:70px 20px}
+.final h2{color:#fff;max-width:22ch;margin:0 auto 24px}
+.final .btn{background:#fff;color:var(--accent)}
+.final .btn:hover{background:#EFEAF9}
+footer{padding:28px 0;text-align:center;font-size:.85rem;color:var(--ink-soft)}
+
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:1fr;gap:36px}
+  .steps{grid-template-columns:1fr}
+  .price-card{grid-template-columns:1fr;text-align:center}
+  .price-card li{justify-content:center}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">AI<span>·</span>Администратор</div>
+    <a class="top" href="#price">Тариф</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Для салонов красоты · студий · автосервисов</span>
+      <h1>Отвечает клиентам и записывает. Даже в 2 часа ночи.</h1>
+      <p class="lead">AI-администратор в Telegram и WhatsApp: знает ваши услуги и цены, отвечает за секунды, оформляет запись и присылает вам готовую заявку с телефоном.</p>
+      <a class="btn" href="#price">Подключить за 15 минут</a>
+      <p class="note">Попробуйте демо справа — нажмите на вопрос 👉</p>
+    </div>
+
+    <div class="phone" aria-label="Демонстрация чата с AI-администратором">
+      <div class="screen">
+        <div class="chat-head">
+          <div class="ava">А</div>
+          <div>
+            <div class="nm">Студия «Афродита»</div>
+            <div class="st">онлайн · отвечает мгновенно</div>
+          </div>
+        </div>
+        <div class="chat-body" id="chat">
+          <div class="msg bot">Здравствуйте! Я администратор студии «Афродита» 👋 Отвечу на вопросы и помогу записаться. Чем помочь?</div>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <span class="eyebrow">Как это работает</span>
+    <h2>Три шага — и заявки идут сами</h2>
+    <div class="steps">
+      <div class="step"><div class="ico">📝</div><h3>1. Заполняете анкету</h3><p>Услуги, цены, график, адрес. Занимает 15 минут — из анкеты мы собираем базу знаний для вашего администратора.</p></div>
+      <div class="step"><div class="ico">🔗</div><h3>2. Подключаем каналы</h3><p>Ваш Telegram-бот и WhatsApp. Ссылку размещаете в профиле, на Авито, в 2ГИС — везде, где вас ищут клиенты.</p></div>
+      <div class="step"><div class="ico">🔔</div><h3>3. Получаете заявки</h3><p>Клиент задал вопрос, выбрал услугу — вам приходит уведомление с именем и телефоном. Остаётся подтвердить время.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Что умеет</span>
+    <h2>Всё, что делает администратор в переписке</h2>
+    <div class="steps">
+      <div class="step"><div class="ico">💬</div><h3>Отвечает по вашему прайсу</h3><p>Цены, длительность, описание услуг, акции. Не выдумывает: если ответа нет — берёт контакт и передаёт вам.</p></div>
+      <div class="step"><div class="ico">📅</div><h3>Записывает на услуги</h3><p>Имя, телефон, услуга, удобное время — собирает заявку целиком и присылает вам в Telegram.</p></div>
+      <div class="step"><div class="ico">🌙</div><h3>Работает 24/7</h3><p>Половина сообщений приходит вечером и в выходные. Клиент, которому не ответили за час, уходит к конкуренту.</p></div>
+      <div class="step"><div class="ico">🗂</div><h3>Хранит всю переписку</h3><p>В личном кабинете видно каждый диалог и каждую заявку — ничего не теряется в телефоне мастера.</p></div>
+      <div class="step"><div class="ico">✏️</div><h3>Настраивается словами</h3><p>«Про парковку отвечай, что бесплатная во дворе» — дописали указание в кабинете, бот сразу отвечает по-новому.</p></div>
+      <div class="step"><div class="ico">🧑‍💼</div><h3>Зовёт человека, когда надо</h3><p>Сложный вопрос или недовольный клиент — бот не спорит, а передаёт диалог вам с уведомлением.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="price">
+  <div class="wrap">
+    <span class="eyebrow">Тариф</span>
+    <h2>Одна цена. Без ограничений на сообщения</h2>
+    <div class="price-card">
+      <div>
+        <div class="price-num">2 990 ₽ <small>/ месяц</small></div>
+        <ul>
+          <li>Telegram-бот с вашим названием</li>
+          <li>Ответы по вашим услугам и ценам</li>
+          <li>Приём заявок на запись 24/7</li>
+          <li>Уведомления о заявках вам в Telegram</li>
+          <li>Личный кабинет: диалоги, заявки, настройки</li>
+          <li>Настройка и запуск — делаем за вас</li>
+        </ul>
+      </div>
+      <div class="price-side">
+        <a class="btn" href="https://t.me/YOUR_USERNAME" target="_blank" rel="noopener">Начать бесплатную неделю</a>
+        <p class="tr">7 дней бесплатно · без карты · отключение в один клик</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Вопросы</span>
+    <h2>Что обычно спрашивают владельцы</h2>
+    <details><summary>Бот не скажет клиенту глупость?</summary><p>Администратор отвечает только по вашей анкете: услуги, цены, график. Если ответа в базе нет — он честно говорит об этом, берёт контакт клиента и передаёт вопрос вам. Ничего не выдумывает.</p></details>
+    <details><summary>Мне нужно что-то настраивать самому?</summary><p>Нет. Вы заполняете анкету об услугах, остальное делаем мы. Через 15–20 минут после анкеты бот уже отвечает вашим клиентам.</p></details>
+    <details><summary>А если клиент захочет говорить с человеком?</summary><p>Бот сразу передаёт диалог вам: вы получаете уведомление и продолжаете переписку сами. Клиент не остаётся один на один с машиной.</p></details>
+    <details><summary>Это заменит моего администратора?</summary><p>Скорее разгрузит: рутинные «сколько стоит» и «работаете ли в воскресенье» бот закрывает сам, а живой администратор занимается гостями в салоне.</p></details>
+    <details><summary>Как оплачивать и как отключить?</summary><p>Подписка помесячно, первая неделя бесплатная. Не подошло — просто напишите нам, отключим в тот же день, ничего доплачивать не нужно.</p></details>
+  </div>
+</section>
+
+<div class="final">
+  <h2>Сколько клиентов написали вам вчера вечером — и не дождались ответа?</h2>
+  <a class="btn" href="https://t.me/YOUR_USERNAME" target="_blank" rel="noopener">Подключить AI-администратора</a>
+</div>
+
+<footer>AI-Администратор · Тюмень · <a href="https://t.me/YOUR_USERNAME" style="color:var(--accent)">Написать в Telegram</a></footer>
+
+<script>
+// Скриптованное демо: выглядит как живой бот, работает без API — безопасно для GitHub Pages
+const SCRIPT = {
+  "Сколько стоит маникюр?": "Маникюр классический — 1500 ₽ (60 мин), с покрытием гель-лак — 2300 ₽ (90 мин). Сейчас действует акция: первое посещение −20% 💅 Хотите записаться?",
+  "Работаете в воскресенье?": "Да, работаем каждый день с 9:00 до 21:00, включая воскресенье. Вечером в выходные обычно свободны окошки после 18:00 🙂",
+  "Хочу записаться": "Отлично! Как вас зовут?",
+  "Анна": "Приятно познакомиться, Анна! Ваш номер телефона для подтверждения записи?",
+  "+7 912 000-00-00": "Записала: маникюр с покрытием, удобное время уточнит администратор. Заявка отправлена — вам перезвонят в течение 15 минут ✅\n\nА владелец салона уже получил уведомление с вашим именем и телефоном 😉"
+};
+const FLOWS = [
+  ["Сколько стоит маникюр?", "Работаете в воскресенье?", "Хочу записаться"],
+  ["Анна"],
+  ["+7 912 000-00-00"]
+];
+let stage = 0, used = new Set();
+const chat = document.getElementById('chat');
+const chips = document.getElementById('chips');
+
+function renderChips(){
+  chips.innerHTML = '';
+  FLOWS[stage].filter(q => !used.has(q)).forEach(q => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = q;
+    b.onclick = () => send(q);
+    chips.appendChild(b);
+  });
+}
+function scroll(){ chat.scrollTop = chat.scrollHeight; }
+function send(q){
+  used.add(q);
+  chips.querySelectorAll('.chip').forEach(c => c.disabled = true);
+  const u = document.createElement('div'); u.className='msg user'; u.textContent=q; chat.appendChild(u); scroll();
+  const t = document.createElement('div'); t.className='typing'; t.innerHTML='<i></i><i></i><i></i>';
+  setTimeout(()=>{ chat.appendChild(t); scroll(); }, 350);
+  setTimeout(()=>{
+    t.remove();
+    const b = document.createElement('div'); b.className='msg bot'; b.textContent=SCRIPT[q]; chat.appendChild(b); scroll();
+    if(q === "Хочу записаться") stage = 1;
+    else if(q === "Анна") stage = 2;
+    else if(q === "+7 912 000-00-00"){ chips.innerHTML=''; return; }
+    renderChips();
+  }, 1400);
+}
+renderChips();
+</script>
+</body>
+</html>

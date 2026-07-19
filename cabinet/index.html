@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кабинет — AI-Администратор</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#241F31;--soft:#5A5468;--base:#F4F2F8;--card:#fff;--accent:#6C4AE0;--mint:#2BB596;--red:#D65454;--line:#E3DFEE}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Onest',sans-serif;background:var(--base);color:var(--ink);line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:700}.logo span{color:var(--accent)}
+button{font-family:'Onest',sans-serif;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:600;font-size:.95rem}
+.btn:hover{background:#4F32B8}
+.btn.ghost{background:transparent;color:var(--soft);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:.85rem}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--line)}
+input,textarea,select{font-family:'Onest',sans-serif;font-size:.95rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+label{font-size:.82rem;font-weight:600;color:var(--soft);display:block;margin:12px 0 4px}
+/* login */
+.login{max-width:380px;margin:80px auto;background:var(--card);border-radius:18px;padding:32px;border:1px solid var(--line)}
+.login h1{font-size:1.3rem;margin-bottom:6px}
+.login p{font-size:.9rem;color:var(--soft);margin-bottom:16px}
+.login .btn{width:100%;margin-top:16px}
+/* tabs */
+nav{display:flex;gap:6px;margin:20px 0;flex-wrap:wrap}
+nav button{background:transparent;border:none;padding:9px 15px;border-radius:10px;font-weight:600;font-size:.92rem;color:var(--soft)}
+nav button.on{background:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.muted{color:var(--soft);font-size:.85rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.tag.new{background:#EFE9FF;color:var(--accent)}
+.tag.confirmed{background:#E2F6F0;color:var(--mint)}
+.tag.done{background:#EEE;color:var(--soft)}
+.tag.cancelled{background:#FBE9E9;color:var(--red)}
+.empty{text-align:center;color:var(--soft);padding:40px 0}
+.msg-u,.msg-b{padding:8px 12px;border-radius:12px;margin:5px 0;font-size:.9rem;max-width:85%}
+.msg-u{background:var(--accent);color:#fff;margin-left:auto}
+.msg-b{background:var(--base)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:12px;font-size:.9rem;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+.hidden{display:none}
+main{padding-bottom:60px}
+</style>
+</head>
+<body>
+
+<header class="hidden" id="hdr">
+  <div class="wrap">
+    <div class="logo">AI<span>·</span>Администратор <span id="tname" class="muted"></span></div>
+    <button class="btn ghost sm" onclick="logout()">Выйти</button>
+  </div>
+</header>
+
+<div id="loginView" class="login">
+  <h1>Вход в кабинет</h1>
+  <p>Логин и пароль вы получили при подключении.</p>
+  <label>Email</label><input id="email" type="email" autocomplete="email">
+  <label>Пароль</label><input id="pass" type="password" autocomplete="current-password">
+  <button class="btn" onclick="login()">Войти</button>
+  <p id="loginErr" class="muted" style="color:var(--red);margin-top:10px"></p>
+</div>
+
+<main class="wrap hidden" id="app">
+  <nav>
+    <button data-t="bookings" class="on" onclick="tab('bookings')">Заявки</button>
+    <button data-t="dialogs" onclick="tab('dialogs')">Диалоги</button>
+    <button data-t="services" onclick="tab('services')">Услуги</button>
+    <button data-t="faq" onclick="tab('faq')">Вопросы-ответы</button>
+    <button data-t="settings" onclick="tab('settings')">Настройки</button>
+  </nav>
+  <div id="content"></div>
+</main>
+
+<div id="toast"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// ── НАСТРОЙКА: вставь свои значения (anon key, НЕ service_role) ──
+const SUPABASE_URL = 'https://edwjgnuypufvdkowilqu.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_FVbnKsGuAI-et_qw4YyKpg_BiI8nj3Z';
+// ────────────────────────────────────────────────────────────────
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let tenant = null;
+const $ = id => document.getElementById(id);
+const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast = t => { $('toast').textContent = t; $('toast').classList.add('show'); setTimeout(()=>$('toast').classList.remove('show'), 2200); };
+
+window.login = async () => {
+  $('loginErr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+  if (error) { $('loginErr').textContent = 'Неверный email или пароль'; return; }
+  init();
+};
+window.logout = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data, error } = await sb.from('tenants').select('*').limit(1).single();
+  if (error || !data) { $('loginErr').textContent = 'Салон не привязан к аккаунту — напишите нам'; await sb.auth.signOut(); return; }
+  tenant = data;
+  $('loginView').classList.add('hidden');
+  $('hdr').classList.remove('hidden');
+  $('app').classList.remove('hidden');
+  $('tname').textContent = '· ' + tenant.name;
+  tab('bookings');
+}
+
+window.tab = name => {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === name));
+  ({ bookings, dialogs, services, faq, settings })[name]();
+};
+
+// ── ЗАЯВКИ ──
+const STATUS = { new:'Новая', confirmed:'Подтверждена', done:'Выполнена', cancelled:'Отменена' };
+async function bookings() {
+  const { data } = await sb.from('bookings').select('*').order('created_at', { ascending: false }).limit(100);
+  $('content').innerHTML = !data?.length ? `<div class="empty">Заявок пока нет.<br>Они появятся здесь, как только клиент запишется через бота.</div>` :
+    data.map(b => `<div class="card"><div class="row">
+      <div><strong>${esc(b.client_name)}</strong> · ${esc(b.client_phone)}
+        <div class="muted">${esc(b.service)} — ${esc(b.desired_time)}</div>
+        <div class="muted">${new Date(b.created_at).toLocaleString('ru-RU')}</div></div>
+      <div><span class="tag ${b.status}">${STATUS[b.status]}</span><br>
+        <select style="margin-top:8px;width:auto" onchange="setStatus(${b.id}, this.value)">
+          ${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${k===b.status?'selected':''}>${v}</option>`).join('')}
+        </select></div>
+    </div></div>`).join('');
+}
+window.setStatus = async (id, status) => {
+  await sb.from('bookings').update({ status }).eq('id', id);
+  toast('Статус обновлён'); bookings();
+};
+
+// ── ДИАЛОГИ ──
+async function dialogs() {
+  const { data } = await sb.from('dialogs').select('*').order('created_at', { ascending: false }).limit(400);
+  if (!data?.length) { $('content').innerHTML = `<div class="empty">Диалогов пока нет.</div>`; return; }
+  const byClient = {};
+  data.forEach(m => (byClient[m.client_tg_id] ??= []).push(m));
+  $('content').innerHTML = Object.entries(byClient).map(([cid, msgs]) => {
+    const sorted = msgs.slice().reverse();
+    return `<div class="card"><strong>Клиент ${esc(cid)}</strong>
+      <span class="muted"> · последнее: ${new Date(msgs[0].created_at).toLocaleString('ru-RU')}</span>
+      <div style="margin-top:10px">${sorted.map(m =>
+        `<div class="${m.role==='user'?'msg-u':'msg-b'}">${esc(m.content)}</div>`).join('')}</div></div>`;
+  }).join('');
+}
+
+// ── УСЛУГИ ──
+async function services() {
+  const { data } = await sb.from('services').select('*').order('id');
+  $('content').innerHTML = `
+    <div class="card"><strong>Добавить услугу</strong>
+      <label>Название</label><input id="sName" placeholder="Маникюр классический">
+      <label>Цена</label><input id="sPrice" placeholder="1500 ₽">
+      <label>Длительность, мин</label><input id="sDur" type="number" placeholder="60">
+      <label>Описание (необязательно)</label><input id="sDesc">
+      <button class="btn sm" style="margin-top:12px" onclick="addService()">Добавить</button>
+    </div>
+    ${(data||[]).map(s => `<div class="card row">
+      <div><strong>${esc(s.name)}</strong> — ${esc(s.price||'—')} ${s.duration_min?`(${s.duration_min} мин)`:''}
+        ${s.description?`<div class="muted">${esc(s.description)}</div>`:''}</div>
+      <button class="btn danger sm" onclick="delRow('services', ${s.id})">Удалить</button>
+    </div>`).join('') || '<div class="empty">Услуг пока нет — добавьте первую.</div>'}`;
+}
+window.addService = async () => {
+  const name = $('sName').value.trim();
+  if (!name) return toast('Укажите название');
+  await sb.from('services').insert({ tenant_id: tenant.id, name, price: $('sPrice').value.trim(),
+    duration_min: +$('sDur').value || null, description: $('sDesc').value.trim() || null });
+  toast('Услуга добавлена — бот подхватит её после обновления'); services();
+};
+
+// ── FAQ ──
+async function faq() {
+  const { data } = await sb.from('faq').select('*').order('id');
+  $('content').innerHTML = `
+    <div class="card"><strong>Добавить вопрос-ответ</strong>
+      <label>Вопрос клиента</label><input id="fQ" placeholder="Есть ли парковка?">
+      <label>Как отвечать</label><textarea id="fA" rows="2" placeholder="Да, бесплатная парковка во дворе"></textarea>
+      <button class="btn sm" style="margin-top:12px" onclick="addFaq()">Добавить</button>
+    </div>
+    ${(data||[]).map(f => `<div class="card row">
+      <div><strong>${esc(f.question)}</strong><div class="muted">${esc(f.answer)}</div></div>
+      <button class="btn danger sm" onclick="delRow('faq', ${f.id})">Удалить</button>
+    </div>`).join('') || '<div class="empty">Пока пусто. Добавьте частые вопросы клиентов — бот будет отвечать точнее.</div>'}`;
+}
+window.addFaq = async () => {
+  const q = $('fQ').value.trim(), a = $('fA').value.trim();
+  if (!q || !a) return toast('Заполните оба поля');
+  await sb.from('faq').insert({ tenant_id: tenant.id, question: q, answer: a });
+  toast('Добавлено'); faq();
+};
+
+window.delRow = async (table, id) => {
+  if (!confirm('Удалить?')) return;
+  await sb.from(table).delete().eq('id', id);
+  toast('Удалено'); tab(table === 'faq' ? 'faq' : 'services');
+};
+
+// ── НАСТРОЙКИ ──
+async function settings() {
+  $('content').innerHTML = `<div class="card">
+    <label>Название</label><input id="tN" value="${esc(tenant.name)}">
+    <label>Адрес</label><input id="tA" value="${esc(tenant.address)}">
+    <label>Телефон</label><input id="tP" value="${esc(tenant.phone)}">
+    <label>График работы</label><input id="tW" value="${esc(tenant.work_hours)}">
+    <label>Дополнительные указания боту</label>
+    <textarea id="tE" rows="4" placeholder="Например: про парковку отвечай, что бесплатная во дворе">${esc(tenant.extra_instructions)}</textarea>
+    <button class="btn" style="margin-top:14px" onclick="saveSettings()">Сохранить</button>
+    <p class="muted" style="margin-top:10px">Изменения попадут в ответы бота после ближайшего обновления базы знаний.</p>
+  </div>`;
+}
+window.saveSettings = async () => {
+  const upd = { name: $('tN').value.trim(), address: $('tA').value.trim(), phone: $('tP').value.trim(),
+    work_hours: $('tW').value.trim(), extra_instructions: $('tE').value.trim() };
+  const { error } = await sb.from('tenants').update(upd).eq('id', tenant.id);
+  if (error) return toast('Не удалось сохранить');
+  Object.assign(tenant, upd); $('tname').textContent = '· ' + tenant.name;
+  toast('Сохранено');
+};
+
+init();
+</script>
+</body>
+</html>
