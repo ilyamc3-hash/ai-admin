@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Подключить AI-администратора</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241F31; --ink-soft:#5A5468; --base:#F4F2F8; --card:#FFFFFF;
+  --accent:#6C4AE0; --accent-deep:#4F32B8; --mint:#2BB596; --red:#D65454;
+  --line:#E3DFEE; --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Onest',sans-serif;background:var(--base);color:var(--ink);line-height:1.55}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:'Unbounded',sans-serif;line-height:1.2}
+header{padding:24px 0}
+header .logo{font-family:'Unbounded',sans-serif;font-weight:700}
+header .logo span{color:var(--accent)}
+.hero{padding:12px 0 32px}
+.hero h1{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:700;margin-bottom:10px}
+.hero p{color:var(--ink-soft);font-size:1.02rem}
+.progress{display:flex;gap:6px;margin:24px 0}
+.progress .dot{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.progress .dot.on{background:var(--accent)}
+.step{display:none}
+.step.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.skill{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,background .15s}
+.skill:hover{border-color:var(--accent)}
+.skill.checked{border-color:var(--accent);background:#F7F4FF}
+.skill.disabled{opacity:.55;cursor:not-allowed}
+.skill.disabled:hover{border-color:var(--line)}
+.skill input{margin-top:3px;accent-color:var(--accent);width:18px;height:18px;flex-shrink:0}
+.skill .txt strong{display:block;font-size:.98rem;margin-bottom:2px}
+.skill .txt span{font-size:.85rem;color:var(--ink-soft)}
+.badge{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
+.badge.soon{background:#F3EEDB;color:#9A7D1E}
+.badge.ready{background:#E2F6F0;color:var(--mint)}
+label{font-size:.83rem;font-weight:600;color:var(--ink-soft);display:block;margin:14px 0 5px}
+label:first-child{margin-top:0}
+input[type=text],input[type=email],input[type=password],input[type=tel],textarea{
+  width:100%;font-family:'Onest',sans-serif;font-size:.95rem;padding:11px 13px;
+  border:1px solid var(--line);border-radius:10px;background:#fff}
+input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.service-row{display:grid;grid-template-columns:1fr 90px 70px auto;gap:8px;margin-bottom:8px;align-items:center}
+.service-row input{padding:9px 10px;font-size:.88rem}
+.rm{background:transparent;border:none;color:var(--red);font-size:1.1rem;cursor:pointer;padding:4px}
+.add-service{background:transparent;border:1.5px dashed var(--line);border-radius:10px;padding:9px;width:100%;color:var(--accent);font-weight:600;font-size:.88rem;cursor:pointer;font-family:'Onest',sans-serif}
+.add-service:hover{border-color:var(--accent)}
+.btnrow{display:flex;gap:10px;margin-top:22px}
+.btn{font-family:'Onest',sans-serif;font-weight:600;font-size:.96rem;padding:13px 24px;border-radius:12px;border:none;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;flex:1}
+.btn.primary:hover{background:var(--accent-deep)}
+.btn.primary:disabled{background:#C9C0E8;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line)}
+.hint{font-size:.82rem;color:var(--ink-soft);margin-top:8px}
+.hint a{color:var(--accent)}
+.err{color:var(--red);font-size:.85rem;margin-top:10px;display:none}
+.success{text-align:center;padding:20px 0}
+.success .ico{font-size:2.6rem;margin-bottom:14px}
+.success h2{font-size:1.35rem;margin-bottom:10px}
+.success p{color:var(--ink-soft);margin-bottom:6px}
+.linkbox{background:var(--base);border-radius:10px;padding:14px;margin:18px 0;font-family:monospace;font-size:.88rem;word-break:break-all;text-align:left;white-space:pre-line}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:12px;font-size:.9rem;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header><div class="wrap"><div class="logo">AI<span>·</span>Администратор</div></div></header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Подключите AI-администратора за 15 минут</h1>
+    <p>Выберите, что нужно боту, впишите услуги и токен своего Telegram-бота — дальше он уже будет отвечать вашим клиентам.</p>
+  </div>
+
+  <div class="progress">
+    <div class="dot on" id="dot1"></div><div class="dot" id="dot2"></div><div class="dot" id="dot3"></div>
+  </div>
+
+  <div class="step on" id="step1">
+    <div class="card">
+      <h2 style="font-size:1.1rem;margin-bottom:14px">Что должен уметь бот?</h2>
+
+      <label class="skill checked">
+        <input type="checkbox" checked disabled>
+        <div class="txt"><strong>Отвечать по прайсу и графику<span class="badge ready">готово</span></strong>
+        <span>Бот отвечает клиентам на основе ваших услуг, цен и FAQ</span></div>
+      </label>
+
+      <label class="skill checked">
+        <input type="checkbox" checked disabled>
+        <div class="txt"><strong>Принимать заявки на запись<span class="badge ready">готово</span></strong>
+        <span>Собирает имя, телефон, услугу и время, присылает вам уведомление</span></div>
+      </label>
+
+      <label class="skill disabled">
+        <input type="checkbox" disabled>
+        <div class="txt"><strong>Проверять занятость по календарю<span class="badge soon">скоро</span></strong>
+        <span>Бот сам увидит, какие слоты у мастеров свободны</span></div>
+      </label>
+
+      <label class="skill disabled">
+        <input type="checkbox" disabled>
+        <div class="txt"><strong>WhatsApp и MAX<span class="badge soon">скоро</span></strong>
+        <span>Сейчас бот работает в Telegram, другие каналы на подходе</span></div>
+      </label>
+
+      <p class="hint">Функции «скоро» появятся автоматически, когда будут готовы — ничего доплачивать или настраивать заново не придётся.</p>
+    </div>
+    <div class="btnrow"><button class="btn primary" onclick="goStep(2)">Продолжить</button></div>
+  </div>
+
+  <div class="step" id="step2">
+    <div class="card">
+      <h2 style="font-size:1.1rem;margin-bottom:14px">Расскажите о бизнесе</h2>
+
+      <label>Название</label>
+      <input type="text" id="bizName" placeholder="Студия «Афродита»">
+
+      <div class="row2">
+        <div><label>Телефон</label><input type="tel" id="bizPhone" placeholder="+7 900 000-00-00"></div>
+        <div><label>График работы</label><input type="text" id="bizHours" placeholder="пн-вс 9:00-21:00"></div>
+      </div>
+
+      <label>Адрес</label>
+      <input type="text" id="bizAddress" placeholder="ул. Ленина, 10">
+
+      <label style="margin-top:20px">Услуги</label>
+      <div id="services"></div>
+      <button class="add-service" onclick="addService()">+ Добавить услугу</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="goStep(1)">Назад</button>
+      <button class="btn primary" onclick="validateStep2()">Продолжить</button>
+    </div>
+    <p class="err" id="err2"></p>
+  </div>
+
+  <div class="step" id="step3">
+    <div class="card">
+      <h2 style="font-size:1.1rem;margin-bottom:6px">Токен бота и вход в кабинет</h2>
+      <p class="hint" style="margin-bottom:16px">Создайте бота через <a href="https://t.me/BotFather" target="_blank">@BotFather</a> в Telegram (команда /newbot) и вставьте сюда токен, который он пришлёт.</p>
+
+      <label>Токен Telegram-бота</label>
+      <input type="text" id="botToken" placeholder="123456789:AAH...">
+
+      <label>Ваш email (вход в кабинет)</label>
+      <input type="email" id="ownerEmail" placeholder="you@example.com">
+
+      <label>Придумайте пароль</label>
+      <input type="password" id="ownerPassword" placeholder="Минимум 6 символов">
+
+      <p class="hint">Заявки от клиентов будут приходить прямо в этот Telegram-бот вам как владельцу — просто напишите ему /start после подключения.</p>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="goStep(2)">Назад</button>
+      <button class="btn primary" id="submitBtn" onclick="submitOnboarding()">Подключить бота</button>
+    </div>
+    <p class="err" id="err3"></p>
+  </div>
+
+  <div class="step" id="stepDone">
+    <div class="card success">
+      <div class="ico">🎉</div>
+      <h2>Бот подключён!</h2>
+      <p>В течение минуты он начнёт отвечать вашим клиентам.</p>
+      <div class="linkbox" id="doneInfo"></div>
+      <a class="btn primary" href="../cabinet/" style="display:inline-block;text-decoration:none">Перейти в кабинет</a>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://edwjgnuypufvdkowilqu.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_FVbnKsGuAI-et_qw4YyKpg_BiI8nj3Z';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const toast = t => { $('toast').textContent = t; $('toast').classList.add('show'); setTimeout(()=>$('toast').classList.remove('show'), 2400); };
+
+let serviceCount = 0;
+window.addService = () => {
+  serviceCount++;
+  const id = 's' + serviceCount;
+  const div = document.createElement('div');
+  div.className = 'service-row';
+  div.id = id;
+  div.innerHTML = `
+    <input type="text" placeholder="Название услуги" class="svc-name">
+    <input type="text" placeholder="Цена" class="svc-price">
+    <input type="text" placeholder="Мин" class="svc-dur">
+    <button class="rm" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  $('services').appendChild(div);
+};
+addService(); addService(); addService();
+
+window.goStep = n => {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('on'));
+  $('step' + n).classList.add('on');
+  document.querySelectorAll('.progress .dot').forEach((d,i) => d.classList.toggle('on', i < n));
+  window.scrollTo({top:0, behavior:'smooth'});
+};
+
+window.validateStep2 = () => {
+  $('err2').style.display = 'none';
+  if (!$('bizName').value.trim()) { $('err2').textContent = 'Укажите название бизнеса'; $('err2').style.display='block'; return; }
+  const names = [...document.querySelectorAll('.svc-name')].map(i=>i.value.trim()).filter(Boolean);
+  if (!names.length) { $('err2').textContent = 'Добавьте хотя бы одну услугу'; $('err2').style.display='block'; return; }
+  goStep(3);
+};
+
+window.submitOnboarding = async () => {
+  const err = $('err3');
+  err.style.display = 'none';
+  const token = $('botToken').value.trim();
+  const email = $('ownerEmail').value.trim();
+  const password = $('ownerPassword').value;
+
+  if (!token.includes(':')) { err.textContent = 'Похоже, токен бота указан неверно — проверьте, что скопировали его полностью'; err.style.display='block'; return; }
+  if (!email || password.length < 6) { err.textContent = 'Укажите email и пароль (минимум 6 символов)'; err.style.display='block'; return; }
+
+  const btn = $('submitBtn');
+  btn.disabled = true; btn.textContent = 'Подключаем...';
+
+  try {
+    const { data: authData, error: authErr } = await sb.auth.signUp({ email, password });
+    if (authErr) throw new Error('Не удалось создать аккаунт: ' + authErr.message);
+    const userId = authData.user?.id;
+    if (!userId) throw new Error('Проверьте почту — возможно, нужно подтвердить email перед продолжением');
+
+    const { data: tenantData, error: tErr } = await sb.from('tenants').insert({
+      name: $('bizName').value.trim(),
+      niche: 'beauty',
+      bot_token: token,
+      timezone: 'Asia/Yekaterinburg',
+      work_hours: $('bizHours').value.trim() || 'ежедневно',
+      address: $('bizAddress').value.trim(),
+      phone: $('bizPhone').value.trim(),
+      is_active: true,
+      owner_user_id: userId,
+    }).select().single();
+    if (tErr) throw new Error('Не удалось создать бота: ' + tErr.message);
+
+    const rows = [...document.querySelectorAll('.service-row')].map(row => ({
+      tenant_id: tenantData.id,
+      name: row.querySelector('.svc-name').value.trim(),
+      price: row.querySelector('.svc-price').value.trim(),
+      duration_min: parseInt(row.querySelector('.svc-dur').value) || null,
+    })).filter(s => s.name);
+    if (rows.length) {
+      const { error: sErr } = await sb.from('services').insert(rows);
+      if (sErr) throw new Error('Бот создан, но не удалось сохранить услуги: ' + sErr.message);
+    }
+
+    $('doneInfo').textContent = `Бизнес: ${tenantData.name}\nВход в кабинет: ${email}`;
+    goStep('Done');
+    toast('Готово!');
+  } catch (e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Подключить бота';
+  }
+};
+</script>
+</body>
+</html>
