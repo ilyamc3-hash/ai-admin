@@ -21,6 +21,7 @@ button{font-family:'Onest',sans-serif;cursor:pointer}
 .btn.danger{background:transparent;color:var(--red);border:1px solid var(--line)}
 input,textarea,select{font-family:'Onest',sans-serif;font-size:.95rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+input.err{border-color:var(--red);box-shadow:0 0 0 2px rgba(214,84,84,.25)}
 label{font-size:.82rem;font-weight:600;color:var(--soft);display:block;margin:12px 0 4px}
 /* login */
 .login{max-width:380px;margin:80px auto;background:var(--card);border-radius:18px;padding:32px;border:1px solid var(--line)}
@@ -93,6 +94,11 @@ let tenant = null;
 const $ = id => document.getElementById(id);
 const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast = t => { $('toast').textContent = t; $('toast').classList.add('show'); setTimeout(()=>$('toast').classList.remove('show'), 2200); };
+const toLocalInput = iso => {
+  if (!iso) return '';
+  const d = new Date(iso), pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
 
 window.login = async () => {
   $('loginErr').textContent = '';
@@ -132,12 +138,33 @@ async function bookings() {
       <div><span class="tag ${b.status}">${STATUS[b.status]}</span><br>
         <select style="margin-top:8px;width:auto" onchange="setStatus(${b.id}, this.value)">
           ${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${k===b.status?'selected':''}>${v}</option>`).join('')}
-        </select></div>
+        </select>
+        <input id="sched-${b.id}" type="datetime-local" style="margin-top:6px;width:auto" class="${b.status==='confirmed'?'':'hidden'}"
+          value="${toLocalInput(b.scheduled_at)}" onchange="saveSchedule(${b.id}, this.value)"></div>
     </div></div>`).join('');
 }
 window.setStatus = async (id, status) => {
-  await sb.from('bookings').update({ status }).eq('id', id);
+  const inp = $('sched-' + id);
+  inp.classList.remove('err');
+  if (status === 'confirmed') {
+    inp.classList.remove('hidden');
+    if (!inp.value) {
+      inp.classList.add('err');
+      toast('Укажите дату и время визита');
+      return; // не сохраняем, пока нет даты — статус в БД остаётся прежним
+    }
+    await sb.from('bookings').update({ status, scheduled_at: new Date(inp.value).toISOString() }).eq('id', id);
+  } else {
+    inp.classList.add('hidden'); // scheduled_at намеренно не трогаем
+    await sb.from('bookings').update({ status }).eq('id', id);
+  }
   toast('Статус обновлён'); bookings();
+};
+window.saveSchedule = async (id, val) => {
+  if (!val) return;
+  $('sched-' + id).classList.remove('err');
+  await sb.from('bookings').update({ status: 'confirmed', scheduled_at: new Date(val).toISOString() }).eq('id', id);
+  toast('Дата визита сохранена'); bookings();
 };
 
 // ── ДИАЛОГИ ──
