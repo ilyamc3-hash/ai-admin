@@ -145,23 +145,24 @@ async function bookings() {
 }
 window.setStatus = async (id, status) => {
   const inp = $('sched-' + id);
-  inp.classList.remove('err');
   if (status === 'confirmed') {
+    // только показываем поле даты — ничего не сохраняем, пока пользователь её не введёт
+    // (сохранение делает saveSchedule по onchange самого поля)
     inp.classList.remove('hidden');
-    if (!inp.value) {
-      inp.classList.add('err');
-      toast('Укажите дату и время визита');
-      return; // не сохраняем, пока нет даты — статус в БД остаётся прежним
-    }
-    await sb.from('bookings').update({ status, scheduled_at: new Date(inp.value).toISOString() }).eq('id', id);
-  } else {
-    inp.classList.add('hidden'); // scheduled_at намеренно не трогаем
-    await sb.from('bookings').update({ status }).eq('id', id);
+    inp.classList.remove('err');
+    return;
   }
+  inp.classList.add('hidden'); // scheduled_at намеренно не трогаем
+  inp.classList.remove('err');
+  await sb.from('bookings').update({ status }).eq('id', id);
   toast('Статус обновлён'); bookings();
 };
 window.saveSchedule = async (id, val) => {
-  if (!val) return;
+  if (!val) {
+    $('sched-' + id).classList.add('err');
+    toast('Укажите дату и время визита');
+    return;
+  }
   $('sched-' + id).classList.remove('err');
   await sb.from('bookings').update({ status: 'confirmed', scheduled_at: new Date(val).toISOString() }).eq('id', id);
   toast('Дата визита сохранена'); bookings();
