@@ -128,9 +128,12 @@ window.tab = name => {
 
 // ── ЗАЯВКИ ──
 const STATUS = { new:'Новая', confirmed:'Подтверждена', done:'Выполнена', cancelled:'Отменена' };
+let _bookingsData = [];
 async function bookings() {
   const { data } = await sb.from('bookings').select('*').order('created_at', { ascending: false }).limit(100);
-  $('content').innerHTML = !data?.length ? `<div class="empty">Заявок пока нет.<br>Они появятся здесь, как только клиент запишется через бота.</div>` :
+  _bookingsData = data || [];
+  $('content').innerHTML = `<button class="btn sm" style="margin-bottom:12px" onclick="exportBookingsCSV()">Экспорт в CSV</button>` +
+    (!data?.length ? `<div class="empty">Заявок пока нет.<br>Они появятся здесь, как только клиент запишется через бота.</div>` :
     data.map(b => `<div class="card"><div class="row">
       <div><strong>${esc(b.client_name)}</strong> · ${esc(b.client_phone)}
         <div class="muted">${esc(b.service)} — ${esc(b.desired_time)}</div>
@@ -141,8 +144,32 @@ async function bookings() {
         </select>
         <input id="sched-${b.id}" type="datetime-local" style="margin-top:6px;width:auto" class="${b.status==='confirmed'?'':'hidden'}"
           value="${toLocalInput(b.scheduled_at)}" onchange="saveSchedule(${b.id}, this.value)"></div>
-    </div></div>`).join('');
+    </div></div>`).join(''));
 }
+window.exportBookingsCSV = () => {
+  if (!_bookingsData.length) { toast('Нет заявок для экспорта'); return; }
+  const csvEscape = v => {
+    const s = (v ?? '').toString();
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const header = ['Имя', 'Телефон', 'Услуга', 'Желаемое время', 'Статус', 'Дата и время визита', 'Дата создания заявки'];
+  const rows = _bookingsData.map(b => [
+    b.client_name,
+    b.client_phone,
+    b.service,
+    b.desired_time,
+    STATUS[b.status] || b.status,
+    b.scheduled_at ? new Date(b.scheduled_at).toLocaleString('ru-RU') : '',
+    b.created_at ? new Date(b.created_at).toLocaleString('ru-RU') : '',
+  ]);
+  const csv = '\uFEFF' + [header, ...rows].map(r => r.map(csvEscape).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'заявки.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
 window.setStatus = async (id, status) => {
   const inp = $('sched-' + id);
   if (status === 'confirmed') {
