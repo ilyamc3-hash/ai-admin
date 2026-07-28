@@ -269,6 +269,8 @@ async function settings() {
     <label>Адрес</label><input id="tA" value="${esc(tenant.address)}">
     <label>Телефон</label><input id="tP" value="${esc(tenant.phone)}">
     <label>График работы</label><input id="tW" value="${esc(tenant.work_hours)}">
+    <label>Email для уведомлений о заявках</label>
+    <input id="tOE" type="email" value="${esc(tenant.owner_email)}" placeholder="you@example.com">
     <label>Дополнительные указания боту</label>
     <textarea id="tE" rows="4" placeholder="Например: про парковку отвечай, что бесплатная во дворе">${esc(tenant.extra_instructions)}</textarea>
     <button class="btn" style="margin-top:14px" onclick="saveSettings()">Сохранить</button>
@@ -277,7 +279,8 @@ async function settings() {
 }
 window.saveSettings = async () => {
   const upd = { name: $('tN').value.trim(), address: $('tA').value.trim(), phone: $('tP').value.trim(),
-    work_hours: $('tW').value.trim(), extra_instructions: $('tE').value.trim() };
+    work_hours: $('tW').value.trim(), extra_instructions: $('tE').value.trim(),
+    owner_email: $('tOE').value.trim() || null };
   const { error } = await sb.from('tenants').update(upd).eq('id', tenant.id);
   if (error) return toast('Не удалось сохранить');
   Object.assign(tenant, upd); $('tname').textContent = '· ' + tenant.name;
