@@ -150,19 +150,19 @@ window.exportBookingsCSV = () => {
   if (!_bookingsData.length) { toast('Нет заявок для экспорта'); return; }
   const csvEscape = v => {
     const s = (v ?? '').toString();
-    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   const header = ['Имя', 'Телефон', 'Услуга', 'Желаемое время', 'Статус', 'Дата и время визита', 'Дата создания заявки'];
   const rows = _bookingsData.map(b => [
-    b.client_name,
-    b.client_phone,
-    b.service,
-    b.desired_time,
-    STATUS[b.status] || b.status,
+    b.client_name ?? '',
+    b.client_phone ?? '',
+    b.service ?? '',
+    b.desired_time ?? '',
+    STATUS[b.status] || b.status || '',
     b.scheduled_at ? new Date(b.scheduled_at).toLocaleString('ru-RU') : '',
     b.created_at ? new Date(b.created_at).toLocaleString('ru-RU') : '',
   ]);
-  const csv = '\uFEFF' + [header, ...rows].map(r => r.map(csvEscape).join(',')).join('\r\n');
+  const csv = '\uFEFF' + [header, ...rows].map(r => r.map(csvEscape).join(';')).join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
