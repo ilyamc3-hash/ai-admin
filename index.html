@@ -72,6 +72,8 @@ header a.top:hover{color:var(--accent)}
 section{padding:64px 0}
 section.alt{background:var(--card)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.steps.grid-wide{display:flex;flex-wrap:wrap;justify-content:center}
+.steps.grid-wide .step{flex:1 1 260px;max-width:320px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px}
 section.alt .step{background:var(--base)}
 .step .ico{font-size:1.6rem;margin-bottom:12px}
@@ -166,13 +168,17 @@ footer{padding:28px 0;text-align:center;font-size:.85rem;color:var(--ink-soft)}
   <div class="wrap">
     <span class="eyebrow">Что умеет</span>
     <h2>Всё, что делает администратор в переписке</h2>
-    <div class="steps">
+    <div class="steps grid-wide">
       <div class="step"><div class="ico">💬</div><h3>Отвечает по вашему прайсу</h3><p>Цены, длительность, описание услуг, акции. Не выдумывает: если ответа нет — берёт контакт и передаёт вам.</p></div>
-      <div class="step"><div class="ico">📅</div><h3>Записывает на услуги</h3><p>Имя, телефон, услуга, удобное время — собирает заявку целиком и присылает вам в Telegram.</p></div>
+      <div class="step"><div class="ico">📅</div><h3>Записывает на услуги</h3><p>Имя, телефон, услуга, удобное время — собирает заявку целиком и передаёт вам.</p></div>
       <div class="step"><div class="ico">🌙</div><h3>Работает 24/7</h3><p>Половина сообщений приходит вечером и в выходные. Клиент, которому не ответили за час, уходит к конкуренту.</p></div>
       <div class="step"><div class="ico">🗂</div><h3>Хранит всю переписку</h3><p>В личном кабинете видно каждый диалог и каждую заявку — ничего не теряется в телефоне мастера.</p></div>
       <div class="step"><div class="ico">✏️</div><h3>Настраивается словами</h3><p>«Про парковку отвечай, что бесплатная во дворе» — дописали указание в кабинете, бот сразу отвечает по-новому.</p></div>
       <div class="step"><div class="ico">🧑‍💼</div><h3>Зовёт человека, когда надо</h3><p>Сложный вопрос или недовольный клиент — бот не спорит, а передаёт диалог вам с уведомлением.</p></div>
+      <div class="step"><div class="ico">🧠</div><h3>Помнит клиентов</h3><p>Обращается по имени, предлагает ту же услугу, что в прошлый раз.</p></div>
+      <div class="step"><div class="ico">⏰</div><h3>Напоминает о записи</h3><p>Клиент получает сообщение за несколько часов до визита.</p></div>
+      <div class="step"><div class="ico">💌</div><h3>Возвращает тех, кто пропал</h3><p>Если клиент давно не был, бот сам напишет и предложит записаться.</p></div>
+      <div class="step"><div class="ico">📧</div><h3>Уведомляет всюду</h3><p>Заявки приходят и в Telegram, и на почту.</p></div>
     </div>
   </div>
 </section>
@@ -189,7 +195,7 @@ footer{padding:28px 0;text-align:center;font-size:.85rem;color:var(--ink-soft)}
           <li>Ответы по вашим услугам и ценам</li>
           <li>Приём заявок на запись 24/7</li>
           <li>Уведомления о заявках вам в Telegram</li>
-          <li>Личный кабинет: диалоги, заявки, настройки</li>
+          <li>Личный кабинет: диалоги, заявки, настройки, экспорт в CSV</li>
           <li>Настройка и запуск — делаем за вас</li>
         </ul>
       </div>
